@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storyboard – The Pitch Visualizer</title>
+    <meta name="description" content="AI-generated storyboard from your narrative." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #0a0a0f;
+            --surface: #12121a;
+            --surface2: #1a1a26;
+            --border: rgba(255, 255, 255, 0.08);
+            --accent: #7c5cfc;
+            --accent2: #c084fc;
+            --text: #e8e8f0;
+            --muted: #8888a8;
+            --radius: 14px;
+        }
+
+        html,
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 70% 50% at 10% 10%, rgba(124, 92, 252, 0.1) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 70% at 90% 90%, rgba(192, 132, 252, 0.06) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ── Header ── */
+        .header {
+            position: relative;
+            z-index: 1;
+            padding: 2rem 2.5rem 1.5rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .header-left h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 30%, var(--accent2));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-left .subtitle {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-top: 2px;
+            max-width: 500px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .header-right {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: rgba(124, 92, 252, 0.15);
+            border: 1px solid rgba(124, 92, 252, 0.3);
+            border-radius: 100px;
+            padding: 4px 12px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            color: var(--accent2);
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 6px 14px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text);
+            text-decoration: none;
+            transition: background 0.2s, border-color 0.2s;
+        }
+
+        .btn-back:hover {
+            background: rgba(124, 92, 252, 0.15);
+            border-color: rgba(124, 92, 252, 0.4);
+        }
+
+        /* ── Stats bar ── */
+        .stats-bar {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            gap: 2rem;
+            padding: 1rem 2.5rem;
+            border-bottom: 1px solid var(--border);
+            background: rgba(18, 18, 26, 0.5);
+        }
+
+        .stat {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .stat span {
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        /* ── Scene grid ── */
+        .grid {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* ── Scene panel ── */
+        .panel {
+            background: rgba(18, 18, 26, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: fadeUp 0.4s ease both;
+        }
+
+        .panel:nth-child(1) {
+            animation-delay: 0.05s;
+        }
+
+        .panel:nth-child(2) {
+            animation-delay: 0.10s;
+        }
+
+        .panel:nth-child(3) {
+            animation-delay: 0.15s;
+        }
+
+        .panel:nth-child(4) {
+            animation-delay: 0.20s;
+        }
+
+        .panel:nth-child(5) {
+            animation-delay: 0.25s;
+        }
+
+        .panel:nth-child(6) {
+            animation-delay: 0.30s;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .panel:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(124, 92, 252, 0.3);
+        }
+
+        /* ── Image area ── */
+        .img-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            background: linear-gradient(135deg, #1a1a26, #12121a);
+            cursor: zoom-in;
+        }
+
+        .panel-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.4s ease;
+        }
+
+        .img-wrap:hover .panel-img {
+            transform: scale(1.04);
+        }
+
+        .img-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .img-placeholder .icon {
+            font-size: 2rem;
+            opacity: 0.4;
+        }
+
+        .scene-number {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 6px;
+            padding: 3px 10px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            color: rgba(255, 255, 255, 0.8);
+            text-transform: uppercase;
+        }
+
+        /* ── Mood badge ── */
+        .mood-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            border-radius: 100px;
+            padding: 3px 10px;
+            font-size: 0.68rem;
+            font-weight: 500;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* ── Panel body ── */
+        .panel-body {
+            padding: 1.1rem 1.2rem;
+        }
+
+        .caption {
+            font-size: 0.88rem;
+            line-height: 1.65;
+            color: var(--text);
+            margin-bottom: 0.85rem;
+        }
+
+        /* ── Collapsible prompt ── */
+        details {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        summary {
+            padding: 0.55rem 0.85rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--muted);
+            cursor: pointer;
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: color 0.15s;
+            user-select: none;
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary::before {
+            content: '›';
+            font-size: 1rem;
+            transition: transform 0.2s;
+            display: inline-block;
+        }
+
+        details[open] summary::before {
+            transform: rotate(90deg);
+        }
+
+        details[open] summary {
+            color: var(--accent2);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .prompt-content {
+            padding: 0.75rem 0.85rem;
+        }
+
+        .prompt-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 0.35rem;
+        }
+
+        .prompt-text {
+            font-size: 0.8rem;
+            line-height: 1.6;
+            color: rgba(232, 232, 240, 0.7);
+            font-style: italic;
+            margin-bottom: 0.6rem;
+        }
+
+        .prompt-text:last-child {
+            margin-bottom: 0;
+        }
+
+        /* ── Lightbox ── */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.92);
+            backdrop-filter: blur(16px);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .lightbox.open {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 90vw;
+            max-height: 85vh;
+            border-radius: 10px;
+            box-shadow: 0 40px 120px rgba(0, 0, 0, 0.8);
+            animation: zoomIn 0.2s ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .lightbox-close {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* ── Footer ── */
+        .footer {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            padding: 2rem;
+            font-size: 0.75rem;
+            color: rgba(136, 136, 168, 0.35);
+            border-top: 1px solid var(--border);
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <h1>✦ Your Storyboard</h1>
+            <div class="subtitle">{{ title_preview }}</div>
+        </div>
+        <div class="header-right">
+            <div class="badge">{{ style_label }}</div>
+            <div class="badge">{{ total_scenes }} scenes</div>
+            <a href="/" class="btn-back">← Generate Another</a>
+        </div>
+    </header>
+
+    <!-- Stats -->
+    <div class="stats-bar">
+        <div class="stat">Scenes: <span>{{ total_scenes }}</span></div>
+        <div class="stat">Style: <span>{{ style_label }}</span></div>
+        <div class="stat">Model: <span>SDXL-Turbo</span></div>
+        <div class="stat">Prompts via: <span>Gemini 2.0 Flash</span></div>
+    </div>
+
+    <!-- Scene grid -->
+    <main class="grid">
+        {% for scene in scenes %}
+        <article class="panel">
+
+            <!-- Image -->
+            <div class="img-wrap" onclick="openLightbox(this.querySelector('img')?.src || '')">
+                <div class="scene-number">Scene {{ scene.index + 1 }}</div>
+                {% if scene.mood_modifier %}
+                <div class="mood-badge">
+                    {% if scene.sentiment in ('POSITIVE_HIGH', 'POSITIVE_LOW') %}☀️
+                    {% elif scene.sentiment in ('NEGATIVE_HIGH', 'NEGATIVE_LOW') %}🌧️
+                    {% else %}🌥️{% endif %}
+                    {% if scene.sentiment in ('POSITIVE_HIGH', 'POSITIVE_LOW') %}Positive
+                    {% elif scene.sentiment in ('NEGATIVE_HIGH', 'NEGATIVE_LOW') %}Tense
+                    {% else %}Neutral{% endif %}
+                </div>
+                {% endif %}
+
+                {% if scene.image_path %}
+                <img class="panel-img" src="{{ scene.image_path }}" alt="Scene {{ scene.index + 1 }} visual"
+                    loading="lazy" />
+                {% else %}
+                <div class="img-placeholder">
+                    <span class="icon">🖼️</span>
+                    <span>Image unavailable</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Body -->
+            <div class="panel-body">
+                <p class="caption">{{ scene.text }}</p>
+
+                <details>
+                    <summary>View Prompt Details</summary>
+                    <div class="prompt-content">
+                        <div class="prompt-label">Visual Prompt</div>
+                        <div class="prompt-text">{{ scene.visual_prompt or "—" }}</div>
+                        {% if scene.mood_modifier %}
+                        <div class="prompt-label">Mood Modifier</div>
+                        <div class="prompt-text">{{ scene.mood_modifier }}</div>
+                        {% endif %}
+                        {% if scene.consistency_prefix %}
+                        <div class="prompt-label">Consistency Prefix</div>
+                        <div class="prompt-text">{{ scene.consistency_prefix }}</div>
+                        {% endif %}
+                    </div>
+                </details>
+            </div>
+
+        </article>
+        {% endfor %}
+    </main>
+
+    <footer class="footer">
+        Generated by The Pitch Visualizer &middot; Gemini 2.0 Flash &middot; SDXL-Turbo &middot; spaCy
+    </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+        <img id="lightboxImg" src="" alt="Full size scene" />
+    </div>
+
+    <script>
+        function openLightbox(src) {
+            if (!src) return;
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightbox').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+    </script>
+</body>
+
+</html>

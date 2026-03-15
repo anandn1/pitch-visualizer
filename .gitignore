@@ -1,0 +1,12 @@
+.env
+CLAUDE.md
+__pycache__/
+*.pyc
+static/generated/*
+!static/generated/.gitkeep
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+.eggs/

@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Pitch Visualizer</title>
+  <meta name="description" content="Transform your business narrative into a stunning visual storyboard powered by AI." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0a0f;
+      --surface:   #12121a;
+      --border:    rgba(255,255,255,0.08);
+      --accent:    #7c5cfc;
+      --accent2:   #c084fc;
+      --text:      #e8e8f0;
+      --muted:     #8888a8;
+      --success:   #34d399;
+      --radius:    16px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+    }
+
+    /* ── Background animated gradient ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(124,92,252,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 80%, rgba(192,132,252,0.08) 0%, transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+    }
+
+    /* ── Header ── */
+    .hero {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(124,92,252,0.15);
+      border: 1px solid rgba(124,92,252,0.35);
+      border-radius: 100px;
+      padding: 4px 14px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent2);
+      margin-bottom: 1.2rem;
+    }
+    .badge::before { content: '✦'; font-size: 0.65rem; }
+
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff 30%, var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    /* ── Card ── */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: rgba(18,18,26,0.8);
+      backdrop-filter: blur(24px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5);
+    }
+
+    .form-group { margin-bottom: 1.5rem; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      resize: vertical;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      padding: 1rem 1.1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    textarea:focus {
+      border-color: rgba(124,92,252,0.6);
+      box-shadow: 0 0 0 3px rgba(124,92,252,0.12);
+    }
+    textarea::placeholder { color: rgba(136,136,168,0.5); }
+
+    /* ── Style selector grid ── */
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .style-option { position: relative; }
+
+    .style-option input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      width: 0; height: 0;
+    }
+
+    .style-label {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 0.75rem 0.5rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      text-align: center;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    .style-label .icon { font-size: 1.3rem; }
+    .style-option input:checked + .style-label {
+      background: rgba(124,92,252,0.2);
+      border-color: rgba(124,92,252,0.6);
+      color: var(--text);
+      box-shadow: 0 0 0 3px rgba(124,92,252,0.12);
+    }
+    .style-label:hover {
+      border-color: rgba(124,92,252,0.3);
+      color: var(--text);
+    }
+
+    /* ── Submit button ── */
+    .btn {
+      width: 100%;
+      padding: 0.9rem;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); opacity: 1; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* ── Loading overlay ── */
+    .loading-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,15,0.85);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+    .loading-overlay.active { display: flex; }
+
+    .spinner {
+      width: 52px; height: 52px;
+      border: 3px solid rgba(124,92,252,0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .loading-text {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.1rem;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .loading-sub { color: var(--muted); font-size: 0.88rem; }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 2rem;
+      font-size: 0.78rem;
+      color: rgba(136,136,168,0.4);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="badge">AI-Powered Storyboard</div>
+      <h1>The Pitch Visualizer</h1>
+      <p class="subtitle">Transform your narrative into a stunning visual storyboard — powered by Gemini &amp; Stable Diffusion.</p>
+    </div>
+
+    <div class="card">
+      <form id="genForm" action="/generate" method="post" onsubmit="showLoading()">
+
+        <div class="form-group">
+          <label for="text">Your Narrative</label>
+          <textarea
+            id="text"
+            name="text"
+            required
+            placeholder="Paste your narrative, pitch, or customer success story here…&#10;&#10;e.g. Our client, a mid-sized retailer, was struggling with inventory management. They were losing thousands of dollars every month to overstock and stockouts. We implemented our AI-powered forecasting system. Within three months, their inventory costs dropped by 40%."
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Visual Style</label>
+          <div class="style-grid">
+            {% set icons = {
+              'digital_art': '🎨',
+              'photorealistic': '📷',
+              'watercolor': '🖌️',
+              'comic_book': '💥',
+              'minimalist': '◻️'
+            } %}
+            {% set labels = {
+              'digital_art': 'Digital Art',
+              'photorealistic': 'Photo Real',
+              'watercolor': 'Watercolor',
+              'comic_book': 'Comic Book',
+              'minimalist': 'Minimalist'
+            } %}
+            {% for s in styles %}
+            <div class="style-option">
+              <input
+                type="radio"
+                id="style_{{ s }}"
+                name="style"
+                value="{{ s }}"
+                {% if s == default_style %}checked{% endif %}
+              />
+              <label class="style-label" for="style_{{ s }}">
+                <span class="icon">{{ icons.get(s, '🎨') }}</span>
+                {{ labels.get(s, s) }}
+              </label>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <button type="submit" class="btn" id="submitBtn">
+          ✦ Generate Storyboard
+        </button>
+      </form>
+    </div>
+
+    <p class="footer">Powered by Gemini 2.0 Flash &middot; SDXL-Turbo &middot; spaCy</p>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div>
+      <div class="loading-text" id="loadingText">Generating your storyboard…</div>
+      <div class="loading-sub" id="loadingSub">This may take 20–40 seconds</div>
+    </div>
+  </div>
+
+  <script>
+    const steps = [
+      ['Segmenting your narrative…', 'Breaking story into key scenes'],
+      ['Crafting visual prompts…', 'Gemini is imagining each scene'],
+      ['Generating images…', 'SDXL-Turbo is painting your story'],
+      ['Assembling storyboard…', 'Almost ready!'],
+    ];
+    let stepIdx = 0;
+
+    function showLoading() {
+      document.getElementById('loadingOverlay').classList.add('active');
+      document.getElementById('submitBtn').disabled = true;
+      cycleStep();
+    }
+
+    function cycleStep() {
+      const [text, sub] = steps[stepIdx % steps.length];
+      document.getElementById('loadingText').textContent = text;
+      document.getElementById('loadingSub').textContent = sub;
+      stepIdx++;
+      setTimeout(cycleStep, 6000);
+    }
+  </script>
+</body>
+</html>
